@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>𝗗𝗘𝗩 𝗔𝗕𝗜𝗥 𝗚𝗟𝗢𝗥𝗬 — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif}
+html,body{min-height:100%;background:#06070f;color:#eef2ff}
+body{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+    background: radial-gradient(circle at top left, #0d1527, #05060a 70%); 
+}
+
+/* Main Card Style with Glass Effect & Glow */
+.card{
+    width:100%;max-width:400px;padding:30px 24px;border-radius:18px;
+    background: rgba(11, 17, 30, 0.65); 
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(56, 189, 248, 0.2); 
+    box-shadow: 
+        0 8px 32px 0 rgba(0, 0, 0, 0.6), 
+        inset 0 0 20px rgba(56, 189, 248, 0.05); 
+    position:relative;
+    z-index: 1;
+    transition: filter 0.3s ease; /* For blurring background on success */
+}
+
+/* Rotating Glow around the card border */
+.card::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 20px;
+    background: linear-gradient(130deg, transparent 30%, #38bdf8, transparent 70%);
+    background-size: 300% 300%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: borderFlow 4s linear infinite;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.9;
+}
+
+/* Top Logo Area */
+.logo-row {
+    display: flex;
+    align-items: center;
+    justify-content: center; 
+    margin-bottom: 20px;
+}
+.logo-box { display: none; }
+.brand-name {
+    font-family:Orbitron,sans-serif;
+    font-size: 22px; 
+    font-weight: 900; 
+    letter-spacing: 1.5px;
+    background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+}
+.brand-sub { display: none; }
+
+/* Form Header */
+.form-header { margin-bottom: 20px; }
+.form-title {
+    font-size: 18px; font-weight: 600; margin-bottom: 4px; color: #fff;
+}
+.form-title span { color: #fb923c; } 
+.form-subtitle {
+    font-size: 12px; color: #6b7280; font-weight: 400;
+}
+
+/* Tabs */
+.tabs{
+    display:flex;gap:8px;margin-bottom:20px;position:relative;z-index:1;
+}
+.tab{
+    flex:1;padding:10px;border:1px solid rgba(255,255,255,.05);
+    background:rgba(17, 24, 39, 0.6); color:#6b7280;
+    font-size:13px;font-weight:600;border-radius:8px;cursor:pointer;
+    transition:all 0.3s ease;
+}
+.tab.active{
+    color:#fff; background:#0ea5e9; border-color:#0ea5e9;
+    box-shadow: 0 0 15px rgba(14,165,233,0.4);
+}
+
+/* Labels & Icons */
+.field { position: relative; margin-bottom: 16px; }
+.field-label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 500; color: #e2e8f0; margin-bottom: 6px;
+}
+.field-label i { color: #38bdf8; font-size: 12px; }
+
+/* Input Fields */
+.input-wrapper { position: relative; }
+.field input {
+    width: 100%; padding: 12px 14px 12px 38px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(17, 24, 39, 0.7); 
+    color: #eef2ff; font-size: 14px; outline: none;
+    transition: border-color .2s ease;
+}
+.field input::placeholder { color: #4b5563; }
+.field input:focus {
+    border-color: #38bdf8;
+    background: rgba(15, 23, 42, 0.9);
+}
+.input-wrapper i.left-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: #6b7280; font-size: 13px;
+}
+
+/* Cloudflare Box */
+.cf-box {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(31, 41, 55, 0.8);
+    border: 1px solid #374151;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 20px;
+}
+.cf-left { display: flex; align-items: center; gap: 10px; }
+.cf-check {
+    width: 24px; height: 24px; background: #22c55e; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px;
+    display: none; 
+}
+.cf-spinner {
+    width: 20px; height: 20px; 
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: #38bdf8;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+.cf-text { font-size: 14px; color: #fff; }
+.cf-text.loading-text { display: block; }
+.cf-text.success-text { display: none; }
+.cf-right { text-align: right; }
+.cf-logo { display: flex; align-items: center; gap: 4px; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.5px;}
+.cf-logo i { color: #f97316; font-size: 16px; }
+.cf-links { font-size: 9px; color: #9ca3af; margin-top: 2px; }
+.cf-links a { color: #9ca3af; text-decoration: none; margin: 0 2px; }
+
+/* Main Button */
+.btn {
+    width: 100%; padding: 14px; border: none; border-radius: 8px;
+    font-size: 15px; font-weight: 600; color: #fff; cursor: pointer;
+    background: #0ea5e9; 
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+.btn:hover { background: #0284c7; transform: translateY(-1px); }
+.btn i { font-size: 14px; }
+
+/* Footer Text */
+.foot {
+    margin-top: 20px; text-align: center; color: #6b7280; font-size: 12px;
+    letter-spacing: 0.5px; transition: color 0.3s ease;
+}
+.foot:hover { color: #9ca3af; }
+
+#confirm-field{display:none}
+.err{min-height:16px;text-align:center;margin-top:10px;color:#fb7185;font-size:12px;font-weight:700;}
+
+/* ========================================= */
+/* ===== SUCCESS ANIMATION OVERLAY (NEW) === */
+/* ========================================= */
+.success-overlay {
+    position: fixed; inset: 0;
+    background: rgba(5, 6, 10, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 9999;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+.success-overlay.active {
+    opacity: 1; pointer-events: auto;
+}
+
+/* The Large Green Checkmark */
+.success-check {
+    width: 120px; height: 120px;
+    background: #22c55e;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 60px;
+    box-shadow: 0 0 40px rgba(34, 197, 94, 0.6);
+    transform: scale(0);
+    animation: popCheck 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    animation-delay: 0.5s; /* Delays checkmark until balls spin */
+}
+.success-text-main {
+    color: #fff; font-size: 20px; font-weight: 700; margin-top: 20px;
+    letter-spacing: 1px; opacity: 0;
+    animation: fadeInText 0.5s ease forwards;
+    animation-delay: 1s;
+}
+
+/* The 5 Spinning Balls */
+.balls-container {
+    position: absolute;
+    width: 200px; height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    animation: rotateBalls 2s linear infinite; /* Rotates the whole container */
+    pointer-events: none;
+}
+.ball {
+    position: absolute;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #38bdf8;
+    box-shadow: 0 0 15px #38bdf8;
+    animation: pulseBall 1s ease-in-out infinite alternate;
+}
+.ball:nth-child(1) { top: 0; left: 50%; transform: translateX(-50%); animation-delay: 0s; }
+.ball:nth-child(2) { top: 15%; right: 15%; animation-delay: 0.2s; }
+.ball:nth-child(3) { bottom: 15%; right: 15%; animation-delay: 0.4s; }
+.ball:nth-child(4) { bottom: 15%; left: 15%; animation-delay: 0.6s; }
+.ball:nth-child(5) { top: 15%; left: 15%; animation-delay: 0.8s; }
+
+/* Animations for Success */
+@keyframes popCheck {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+@keyframes fadeInText {
+    to { opacity: 1; }
+}
+@keyframes rotateBalls {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+@keyframes pulseBall {
+    0% { transform: scale(0.8); opacity: 0.5; }
+    100% { transform: scale(1.3); opacity: 1; }
+}
+
+/* Original Animations */
+@keyframes borderFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@media(max-width:480px){
+    body{padding: 15px;}
+    .card{padding: 25px 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Success Animation Overlay (Hidden by default) -->
+<div class="success-overlay" id="success-overlay">
+    <div style="position: relative; display: flex; justify-content: center; align-items: center; width: 200px; height: 200px;">
+        <!-- Spinning Balls (Visible first, then fades out) -->
+        <div class="balls-container" id="balls-container">
+            <div class="ball"></div>
+            <div class="ball"></div>
+            <div class="ball"></div>
+            <div class="ball"></div>
+            <div class="ball"></div>
+        </div>
+        <!-- Large Green Check (Pops up after 0.5s) -->
+        <div class="success-check" id="success-check">
+            <i class="fa-solid fa-check"></i>
+        </div>
+    </div>
+    <div class="success-text-main">Login Successful!</div>
+</div>
+
+<div class="card" id="main-card">
+    <!-- Top Logo -->
+    <div class="logo-row">
+        <div class="logo-box"><img src="/assets/logo.png" alt="DEV ABIR GLORY"></div>
+        <div class="brand-name">𝗗𝗘𝗩 𝗔𝗕𝗜𝗥 𝗚𝗟𝗢𝗥𝗬</div>
+    </div>
+
+    <!-- Form Header -->
+    <div class="form-header">
+        <div class="form-title" id="dynamic-title">Create <span>Account</span></div>
+        <div class="form-subtitle">Get started in seconds.</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('login',this)">Login</button>
+        <button class="tab" onclick="switchTab('register',this)">Sign Up</button>
+    </div>
+
+    <form onsubmit="submitForm(event)">
+        <!-- Username Field -->
+        <div class="field">
+            <div class="field-label"><i class="fa-solid fa-chevron-right" style="font-size:10px;"></i> Username</div>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-chevron-right left-icon" style="font-size:10px;"></i>
+                <input id="username" type="text" placeholder="user2187" autocomplete="off" required>
+            </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="field">
+            <div class="field-label"><i class="fa-solid fa-lock"></i> Password</div>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-lock left-icon"></i>
+                <input id="password" type="password" placeholder="At least 6 characters" autocomplete="off" required>
+            </div>
+        </div>
+
+        <!-- Confirm Password Field -->
+        <div class="field" id="confirm-field">
+            <div class="field-label"><i class="fa-solid fa-lock"></i> Confirm Password</div>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-lock left-icon"></i>
+                <input id="confirm" type="password" placeholder="Confirm Password" autocomplete="off">
+            </div>
+        </div>
+
+        <!-- Cloudflare Success Box (with 5s loading) -->
+        <div class="cf-box">
+            <div class="cf-left">
+                <div class="cf-spinner" id="cf-spinner"></div>
+                <div class="cf-check" id="cf-check"><i class="fa-solid fa-check"></i></div>
+                <div class="cf-text loading-text" id="cf-loading-text">Verifying...</div>
+                <div class="cf-text success-text" id="cf-success-text">Success!</div>
+            </div>
+            <div class="cf-right">
+                <div class="cf-logo"><i class="fa-solid fa-cloud"></i> CLOUDFLARE</div>
+                <div class="cf-links"><a href="#">Privacy</a> • <a href="#">Help</a></div>
+            </div>
+        </div>
+
+        <div id="err" class="err"></div>
+        
+        <button class="btn" type="submit" id="submit-btn">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </button>
+    </form>
+
+    <div class="foot">𝗗𝗘𝗩 𝗔𝗕𝗜𝗥 𝗚𝗟𝗢𝗥𝗬 SYSTEM</div>
+</div>
+
+<script>
+// === Cloudflare 5s Spinner Logic ===
+setTimeout(() => {
+    document.getElementById('cf-spinner').style.display = 'none';
+    document.getElementById('cf-loading-text').style.display = 'none';
+    
+    document.getElementById('cf-check').style.display = 'flex';
+    document.getElementById('cf-success-text').style.display = 'block';
+}, 5000);
+
+// === Success Animation Trigger ===
+function showSuccessAnimation(isRegister) {
+    const overlay = document.getElementById('success-overlay');
+    const balls = document.getElementById('balls-container');
+    const text = document.querySelector('.success-text-main');
+    
+    // Change text based on action
+    text.innerText = isRegister ? "Account Created!" : "Login Successful!";
+    
+    overlay.classList.add('active');
+    
+    // Hide balls after 2 seconds to show only the big checkmark
+    setTimeout(() => {
+        balls.style.opacity = '0';
+        balls.style.transition = 'opacity 0.5s ease';
+    }, 2000);
+
+    // Redirect after 3 seconds total
+    setTimeout(() => {
+        location.href = "/dashboard";
+    }, 3000);
+}
+
+
+// === Your Original Login/Signup Logic (Unchanged) ===
+let mode = "login";
+
+function switchTab(m, btn){
+    mode = m;
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("submit-btn").innerHTML = m === "login"
+        ? '<i class="fa-solid fa-right-to-bracket"></i> Sign In'
+        : '<i class="fa-solid fa-user-plus"></i> Create Account';
+    
+    document.getElementById("dynamic-title").innerHTML = m === "login"
+        ? 'Sign <span>In</span>'
+        : 'Create <span>Account</span>';
+
+    document.getElementById("confirm-field").style.display = m === "register" ? "block" : "none";
+    document.getElementById("err").innerText = "";
+    document.getElementById("confirm").value = "";
+}
+
+async function submitForm(e){
+    e.preventDefault();
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    const err = document.getElementById("err");
+    err.innerText = "";
+
+    if(mode === "register"){
+        const confirm = document.getElementById("confirm").value;
+        if(password !== confirm){
+            err.innerText = "❌ Password doesn't match!";
+            return;
+        }
+    }
+
+    try{
+        const r = await fetch("/api/auth/" + mode, {
+            method:"POST", headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({username, password})
+        });
+        const d = await r.json();
+        
+        if(d.ok){
+            if(mode === "register"){
+                const r2 = await fetch("/api/auth/login", {
+                    method:"POST", headers:{"Content-Type":"application/json"},
+                    body: JSON.stringify({username, password})
+                });
+                const d2 = await r2.json();
+                if(d2.ok){ 
+                    showSuccessAnimation(true); // Show animation for Register
+                    return; 
+                }
+            } else {
+                showSuccessAnimation(false); // Show animation for Login
+                return;
+            }
+        }
+        err.innerText = d.error || "Failed";
+    }catch(ex){ err.innerText = "Network error"; }
+}
+</script>
+</body>
+</html>
